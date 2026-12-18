@@ -1,6 +1,12 @@
 name: iOS Simulator v07
 on:
   workflow_dispatch:
+    inputs:
+      host:
+        description: Xcode runner
+        type: choice
+        default: macos-26
+        options: [macos-26, macos-15]
   push:
     branches: [main]
     paths:
@@ -11,7 +17,7 @@ permissions:
 
 jobs:
   realitykit:
-    runs-on: macos-15
+    runs-on: ${{ inputs.host || 'macos-26' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -32,7 +38,7 @@ jobs:
           ios = [(tuple(map(int, key.split("iOS-")[1].split("-"))), d["name"], d["udid"])
                  for key, devices in json.load(sys.stdin)["devices"].items() if ".iOS-" in key
                  for d in devices if d["name"].startswith("iPhone")]
-          print(max(item for item in ios if item[0][0] >= 18)[2])')
+          print(max((item for item in ios if item[0][0] >= 18), key=lambda i: (i[0], i[1] in ("iPhone 17", "iPhone 16"), i[1]))[2])')
           xcrun simctl bootstatus "$device" -b
           bash check-simulator.sh "$device"
       - name: Keep the simulator screenshot for review
