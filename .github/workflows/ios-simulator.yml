@@ -1,0 +1,45 @@
+name: iOS Simulator v07
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ios-simulator.yml'
+      - 'NineStages-iOS-RealityKit-v07.zip'
+permissions:
+  contents: read
+
+jobs:
+  realitykit:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Extract the published iOS project
+        run: |
+          shasum -a 256 NineStages-iOS-RealityKit-v07.zip
+          unzip -q NineStages-iOS-RealityKit-v07.zip
+      - name: Build and verify 10 meshes across 33 positions
+        working-directory: NineStages-RealityKit
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun simctl list devices available
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          ios = [(tuple(map(int, key.split("iOS-")[1].split("-"))), d["name"], d["udid"])
+                 for key, devices in json.load(sys.stdin)["devices"].items() if ".iOS-" in key
+                 for d in devices if d["name"].startswith("iPhone")]
+          print(max(item for item in ios if item[0][0] >= 18)[2])')
+          xcrun simctl bootstatus "$device" -b
+          bash check-simulator.sh "$device"
+      - name: Keep the simulator screenshot for review
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: simulator-stage3
+          path: ${{ runner.temp }}/stage3.png
+          if-no-files-found: ignore
+          retention-days: 3
