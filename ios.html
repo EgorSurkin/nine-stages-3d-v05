@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как проверить модель на iPhone · v07</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;color:#ffefe2;font:17px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse 740px 530px at 66% -70px,#85301a55,transparent),#200c13}main{max-width:760px;margin:auto;padding:36px 22px 64px}header{display:flex;justify-content:space-between;font-size:14px;color:#edb48e;gap:12px;flex-wrap:wrap}a{color:#ffd39e;text-underline-offset:4px}h1,h2{font:normal clamp(34px,6vw,52px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:28px 0 16px}h2{font-size:clamp(26px,4vw,32px);margin-top:0}p{margin:10px 0 18px;color:#ebd5cb}section{border-top:1px solid #ffffff27;padding:26px 0 23px}li{margin:10px 0}ol,ul{padding-left:22px}li::marker{color:#ffc795}button,.action{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:26px;padding:12px 21px;text-decoration:none;background:#ffd39e;color:#441613;font:600 16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border:0;cursor:pointer;text-align:center}button{background:#ffffff0d;color:#ffd39e;border:1px solid #ffd39e70;font-size:15px;min-height:40px;padding:9px 16px}blockquote{margin:18px 0;padding:16px 18px;border-radius:16px;background:#ffe5cb0c;font-size:16px;overflow-wrap:anywhere}small{display:block;color:#d4afa2;font-size:14px;margin:12px 0 0}code{font-size:.92em}details{padding:10px 0}summary{cursor:pointer;color:#ffd39e;font-weight:600}details p{font-size:16px}footer{font-size:14px;color:#d4afa2}#copy{margin-top:14px}
+@media(max-width:500px){main{padding:23px 18px 42px}.action{width:100%}body{font-size:16px}}
+</style></head>
+<body><main><header><span>Девять стадий · v07</span><a href="./?release=07#code">Скачать проект</a></header>
+<h1>Как проверить модель на iPhone</h1>
+<p>Тебе хватит iPhone с iOS 18 или новее. Для проверки приложения нужен разработчик с доступом к сборке команды. Покупать Mac не нужно.</p>
+<section><h2>Что можно посмотреть сразу</h2>
+<p>Открой тест в Safari на iPhone или в браузере на Windows. В нём те же данные десяти сеток, что в сборочном проекте v07. Свет и прозрачность рисует браузер.</p>
+<a class="action" href="check-v07.html">Проверить геометрию v07</a>
+<small>Откроется стадия 3. Проведи пальцем для поворота, разведи два пальца для приближения. На ПК используй мышь и колесо.</small>
+</section>
+<section><h2>Как запустить приложение</h2>
+<ol>
+<li>В «Настройках» открой «Основные» → «Об этом устройстве» и проверь версию iOS.</li>
+<li>Установи <a href="https://apps.apple.com/app/testflight/id899247664">TestFlight от Apple</a> из App Store.</li>
+<li>Отправь разработчику сообщение ниже. Ему нужно собрать проект и загрузить подписанную версию в App Store Connect. Для внешнего теста может потребоваться проверка Apple.</li>
+<li>Открой на iPhone приглашение из письма или ссылку команды. В TestFlight нажми «Принять», затем «Установить» и «Открыть». Пока приглашения нет, демо в TestFlight не появится.</li>
+</ol>
+<blockquote><div id="request">Привет! В v07 изменили загрузку модели в RealityKit. Можешь собрать «iOS 18+ · v07» и прислать мне приглашение в TestFlight? При интеграции вручную нужны новый NineStagesView.swift и Stages.bin в Copy Bundle Resources. Проект и инструкция — https://egorsurkin.github.io/nine-stages-3d-v05/?release=07#code</div>
+<button id="copy" type="button">Скопировать сообщение</button></blockquote>
+<small>ZIP на сайте содержит исходники для разработчика. Скачивать архив на телефон для установки не нужно.</small>
+</section>
+<section><h2>Как понять, что исправление сработало</h2>
+<ul>
+<li>Открой приложение в портретной ориентации. В автономном примере сверху видна отметка <b>V07 · 06 / 09</b>. На экране есть модель и нет сообщения о пропавших частях.</li>
+<li>Выбери стадию 3. Сравни просвечивание 0%, 76% и 100%. В нуле видна оболочка. При увеличении значения должны появиться внутренние структуры.</li>
+<li>Переключи 5 → 6 → 7 и обратно. Нажми воспроизведение и дождись девятой стадии. Следи, чтобы части не исчезали и не разлетались.</li>
+<li>Поверни модель, приблизь двумя пальцами, сбрось ракурс. Сверни приложение и вернись.</li>
+</ul>
+<p>Если что-то пошло не так, запиши экран с момента запуска, укажи модель iPhone, версию iOS, номер сборки в TestFlight и стадию. Отчёт можно отправить команде через TestFlight.</p>
+</section>
+<section><details><summary>Чем отличается облачный Mac</summary>
+<p>По желанию команда может запускать сборку в GitHub Actions на временном Mac. Это поможет поймать ошибку компиляции или запуска на симуляторе. Для установки на твой iPhone всё равно понадобится подписанная сборка. Согласие на облачный тест для проверки через TestFlight не требуется.</p></details>
+<details><summary>Что изменили для разработчика</summary><p>В v06 приложение требовало десять точных имён после импорта USDZ. В v07 файл Stages.bin получен из того же Baby.usdz. RealityKit создаёт десять LowLevelMesh и обновляет вершины напрямую. В архиве есть инструкция и тест для симулятора.</p>
+<a href="NineStages-iOS-RealityKit-v07.zip" download>Скачать проект Xcode v07</a></details></section>
+<footer>Инструкции Apple · <a href="https://testflight.apple.com/">Установка бета-версии</a> · <a href="https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/">Приглашение тестировщика</a></footer>
+</main><script>
+document.getElementById('copy').onclick=async function(){
+const m=document.getElementById('request');
+try{await navigator.clipboard.writeText(m.innerText);this.textContent='Скопировано'}catch{const r=document.createRange();r.selectNodeContents(m);getSelection().removeAllRanges();getSelection().addRange(r);this.textContent='Нажми «Копировать» в меню выделения'}
+};
+</script></body></html>
