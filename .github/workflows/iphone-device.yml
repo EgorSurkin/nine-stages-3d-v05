@@ -1,0 +1,107 @@
+name: iPhone device build and Metal motion
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/iphone-device.yml'
+permissions:
+  contents: read
+jobs:
+  device:
+    runs-on: macos-26
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Extract the published iOS project
+        run: |
+          shasum -a 256 NineStages-iOS-Metal-v08.zip
+          unzip -q NineStages-iOS-Metal-v08.zip
+      - name: Compile arm64 for physical devices without signing credentials
+        working-directory: NineStages-RealityKit
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/phone"
+          xcodebuild -version
+          xcodebuild -project NineStagesDemo.xcodeproj -target NineStagesDemo -configuration Release -sdk iphoneos ONLY_ACTIVE_ARCH=YES ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT="$out" OBJROOT="$out/obj" build
+          app="$out/Release-iphoneos/NineStagesDemo.app"
+          test -s "$app/Volume.bin"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$app/Info.plist")" = iPhoneOS
+          file "$app/NineStagesDemo"
+          xcrun vtool -show-build "$app/NineStagesDemo"
+          cd "$RUNNER_TEMP"
+          mkdir Payload
+          cp -R "$app" Payload/
+          zip -qry NineStages-iPhone-Unsigned.ipa Payload
+          shasum -a 256 NineStages-iPhone-Unsigned.ipa
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: iphone-unsigned
+          path: ${{ runner.temp }}/NineStages-iPhone-Unsigned.ipa
+          retention-days: 3
+          if-no-files-found: error
+  motion:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Extract the published iOS project
+        run: |
+          shasum -a 256 NineStages-iOS-Metal-v08.zip
+          unzip -q NineStages-iOS-Metal-v08.zip
+      - name: Build and render iOS review frames
+        working-directory: NineStages-RealityKit
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun simctl list devices available
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          ios = [(tuple(map(int, key.split("iOS-")[1].split("-"))), d["name"], d["udid"])
+                 for key, devices in json.load(sys.stdin)["devices"].items() if ".iOS-" in key
+                 for d in devices if d["name"].startswith("iPhone")]
+          print(max((item for item in ios if item[0][0] >= 18), key=lambda i: (i[0], i[1] in ("iPhone 17", "iPhone 16"), i[1]))[2])')
+          xcrun simctl boot "$device"
+          python3 - <<'PY'
+          from pathlib import Path
+          path=Path('Sources/NineStages/NineStagesView.swift')
+          text=path.read_text()
+          a=text.index('        for i in [3,9,1,2,4,5,6,7,8]')
+          b=text.index('        for (name,f,mode,a) in shots',a)
+          # Only replace the debug fixture list. Use the same timeline and draw calls as the app.
+          text=text[:a]+'''        for j in 0..<480 {
+                      let time = Float(j) / 24
+                      var f = Frame(1)
+                      f.timeline(min(9,1+max(0,time-0.55)/1.73))
+                      if time > 14.4 {
+                          let t = min(1,(time-14.4)/3.3)
+                          f.yaw += 1.16*sin(t*Float.pi)*sin(t*Float.pi)
+                      }
+                      if time >= 18 {
+                          let t = min(1,(time-18)/0.55)
+                          let k = t*t*(3-2*t)
+                          f = Frame(9)
+                          f.weights[8] = 1-k
+                          f.weights[2] = k
+                      }
+                      shots.append((String(format: "%04d",j),f,.amber,0.76))
+                  }
+          '''+text[b:]
+          path.write_text(text)
+          shell=Path('check-simulator.sh')
+          shell.write_text(shell.read_text().replace('-eq 91','-eq 480').replace('i<240','i<720'))
+          PY
+          bash check-simulator.sh "$device"
+      - name: Keep the offscreen Metal frames
+        if: success()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: native-motion
+          path: ${{ runner.temp }}/review/
+          if-no-files-found: ignore
+          retention-days: 3
+
