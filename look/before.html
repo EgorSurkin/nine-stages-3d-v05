@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#200e12">
+<meta name="robots" content="noindex">
+<title>До и после · Экран iPhone 17</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#1e0d12;color:#fff0df;font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100%,760px);margin:auto;min-height:100svh;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+a{color:#ffd5a3;text-decoration:none}
+header{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:570px;font-size:14px;min-height:28px}
+h1{font:normal clamp(22px,6.1vw,30px) Georgia,serif;letter-spacing:-.03em;margin:0}
+figure{margin:0;width:min(100%,max(224px,calc((100svh - 166px) * .46)));aspect-ratio:1206/2622;position:relative;background:#421412;outline:1px solid #ffdbbe38;border-radius:26px;overflow:hidden;isolation:isolate;--v:50%}
+img{position:absolute;inset:0;width:100%;height:100%;user-select:none;pointer-events:none}
+#previous{clip-path:inset(0 calc(100% - var(--v)) 0 0)}
+i{position:absolute;top:0;bottom:0;left:var(--v);background:#fff1dfcc;width:1px;pointer-events:none}
+i:after{content:"↔";position:absolute;left:0;top:66%;transform:translate(-50%,-50%);background:#fff1df;color:#551a17;display:grid;place-items:center;line-height:1;font:normal 18px system-ui;width:30px;height:30px;border-radius:50%}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:2px solid #ffdbbe}
+nav{display:flex;align-items:center;gap:2px;padding:4px;border:1px solid #fff2;border-radius:28px;width:min(100%,360px)}
+button{border:0;background:none;color:inherit;font:inherit;flex:1;padding:10px 0;border-radius:22px;cursor:pointer;touch-action:manipulation}
+button:nth-child(2){flex:1.55}button[aria-pressed=true]{color:#441510;background:#ffd5a3}
+p{margin:0;color:#e5c4ba;font-size:13px;text-align:center}
+</style></head>
+<body><main><header><a href="./">‹ Все стадии</a><h1>До и после</h1></header>
+<figure><img src="ios/ios.png" alt="Новая версия с отрисовкой Metal"><img id="previous" src="previous.png" alt="Прежняя версия на RealityKit"><i></i><input aria-label="Граница между предыдущей и новой версией" type="range" min="0" max="100" value="50"></figure>
+<nav><button data-pos="100">Было</button><button data-pos="50" aria-pressed="true">Сравнить</button><button data-pos="0">Стало</button></nav>
+<p>Симулятор iPhone 17 · 6 недель · 76%<br>Перетяни границу или выбери целый кадр.</p>
+</main>
+<script>
+const slider=document.querySelector('input'), buttons=Array.from(document.querySelectorAll('button'));
+function position(x){slider.value=x; slider.parentElement.style.setProperty('--v',x+'%');
+document.querySelector('i').hidden=x<=0||x>=100;
+buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.pos===(x>0&&x<100?50:x))))}
+slider.oninput=()=>position(+slider.value);buttons.forEach(b=>b.onclick=()=>position(+b.dataset.pos));position(50);
+</script></body></html>
+
